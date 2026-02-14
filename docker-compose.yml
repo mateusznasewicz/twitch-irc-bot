@@ -1,0 +1,24 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse-server
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - ./ch_data:/var/lib/clickhouse
+    restart: always
+
+  logger:
+    build: .
+    container_name: twitch-logger
+    depends_on:
+      - clickhouse
+    environment:
+      - CH_HOST=clickhouse 
+      - CH_DB=twitch_logs
+      - CH_USER=default
+      - CH_PASSWORD=
+      - TWITCH_CHANNEL=PiotrMaciejczak
+    restart: always
